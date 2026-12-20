@@ -190,9 +190,9 @@ uint8_t motor_read_parse(motor_model *model, uint8_t ch, uint16_t *index, uint32
 
         status = (uint8_t)((feedback_read[ch][model->id].id >> 16) & 0xFF);
 
-        if (status != 0) return 2;
-
         feedback_read[ch][model->id].state = 0;
+
+        if (status != 0) return 2;
     }else
     {
         return 1;
@@ -216,7 +216,9 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcanx, uint32_t RxFifo0IT)
     {
         uint8_t type = (uint8_t)((RxHeader.Identifier >> 24) & 0x1F);
         uint8_t canid = (uint8_t)((RxHeader.Identifier >> 8) & 0xFF);
+        if(canid >= MOTOR_CNT) continue;
         motor_model *m = motor_map[ch][canid];
+        if(m == NULL) continue;
         switch(type)
         {
             case 2:
